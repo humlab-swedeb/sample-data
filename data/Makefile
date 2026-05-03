@@ -52,6 +52,7 @@ CWB_TARGET_FOLDER=`pwd`/$(CORPUS_VERSION)/cwb
 CONFIG_FILENAME=opts/config_$(CORPUS_VERSION)_$(METADATA_VERSION).yml
 CORPUS_FOLDER=$(CORPUS_VERSION)/riksdagen-records
 METADATA_FILENAME=metadata/riksprot_metadata.$(METADATA_VERSION).db
+METADATA_OPTIONS=--force
 
 info:
 	@echo "info: generating $(CORPUS_VERSION) data"
@@ -61,6 +62,7 @@ info:
 	@echo "info:    corpus folder:           $(CORPUS_FOLDER)"
 	@echo "info:    metadata version:        $(METADATA_VERSION)"
 	@echo "info:    metadata filename:       $(METADATA_FILENAME)"
+	@echo "info:    metadata options:        $(METADATA_OPTIONS)"
 	@echo "info:    config filename:         $(CONFIG_FILENAME)"
 	@echo "info:    parlaclarin mode:        $(PARLACLARIN_MODE)"
 	@echo "info:    metadata mode:           $(METADATA_MODE)"
@@ -176,7 +178,7 @@ metadata: reset-metadata-folder $(CONFIG_FILENAME)
 		rm -f $(METADATA_FILENAME) ; \
 		$(PYRIKSPROT_RUN) metadata2db database  \
 			--target-filename=$(METADATA_FILENAME) \
-			--force \
+			$(METADATA_OPTIONS) \
 			--source-folder=metadata/$(METADATA_VERSION) \
 			$(CONFIG_FILENAME) ; \
 		\
