@@ -10,10 +10,14 @@ SHELL := /bin/bash
 
 include $(shell pwd)/.env
 
+PYRIKSPROT_FOLDER=/home/roger/source/welfare-state-analytics/pyriksprot
+PYRIKSPROT_TAGGER_FOLDER=/home/roger/source/welfare-state-analytics/pyriksprot_tagger
+PENELOPE_FOLDER=/home/roger/source/penelope
 # Leave these blank if tools are installed in the current environment
 PENELOPE_RUN=poetry --project $(PENELOPE_FOLDER) run
 PYRIKSPROT_RUN=poetry --project $(PYRIKSPROT_FOLDER) run
 #PYRIKSPROT_RUN=
+PYRIKSPROT_TAGGER_RUN=poetry --project $(PYRIKSPROT_TAGGER_FOLDER) run
 
 ifndef GLOBAL_FOLDER
 $(error environment variable GLOBAL_FOLDER must be defined in .env)
@@ -91,7 +95,7 @@ reset-corpus-folder:
 
 reset-metadata-folder:
 	@rm -rf metadata/$(METADATA_VERSION)
-	@perl -MCWB -e 'print $CWB::VERSION,"\n"'
+# 	@perl -MCWB -e 'print $CWB::VERSION,"\n"'
 
 rsync-to-global:
 	@echo "info: syncing $(CORPUS_VERSION) /data/swedeb/$(CORPUS_VERSION)/"
@@ -190,13 +194,13 @@ metadata: reset-metadata-folder $(CONFIG_FILENAME)
 ####################################################################################################
 # Refresh metadata database
 ####################################################################################################
+# 		--skip-download-metadata \
 
 metadata-refresh:
 	@echo "info: creating new metadata db using existing data (no download, no index update)"
 	@$(PYRIKSPROT_RUN) metadata2db database \
 		--target-filename=$(METADATA_FILENAME) \
 		--skip-create-index \
-		--skip-download-metadata \
 		--source-folder=metadata/$(METADATA_VERSION) \
 		$(CONFIG_FILENAME) 
 
@@ -261,7 +265,7 @@ tag-protocols:
 			$(CORPUS_VERSION)/riksdagen-records $(CORPUS_VERSION)/tagged_frames ; \
 	 elif [ "$(TAGGING_MODE)" == "tag" ] ; then \
 		rm -rf $(CORPUS_VERSION)/tagged_frames ; \
-		$(PYRIKSPROT_RUN) pos_tag --skip-version-check $(CONFIG_FILENAME) $(CORPUS_VERSION)/riksdagen-records $(CORPUS_VERSION)/tagged_frames ; \
+		$(PYRIKSPROT_TAGGER_RUN) pos_tag --skip-version-check $(CONFIG_FILENAME) $(CORPUS_VERSION)/riksdagen-records $(CORPUS_VERSION)/tagged_frames ; \
 	 else \
 		echo "error: unknown tagging mode $(TAGGING_MODE) " ; \
 		exit 64 ; \
