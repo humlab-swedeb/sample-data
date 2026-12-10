@@ -63,29 +63,29 @@ fi
 if [ -f "$g_config_filename" ]; then
   if [ "$g_source_folder" == "" ]; then
     if [ "$g_type" == "xml" ]; then
-      g_source_folder=$(yq '.global.corpus.folder' "$g_config_filename")
+      g_source_folder=$(yq -r '.global.corpus.folder' "$g_config_filename")
     fi
     # No "global" repository for tagged frames, so we cannot set a default source folder for vrt files
   fi
   if [ "$g_target_folder" == "" ]; then
     if [ "$g_type" == "xml" ]; then
-      g_target_folder=$(yq '.corpus.folder' "$g_config_filename")
+      g_target_folder=$(yq -r '.corpus.folder' "$g_config_filename")
     elif [ "$g_type" == "vrt" ]; then
-      g_target_folder=$(yq '.tagged_frames.folder' "$g_config_filename")
+      g_target_folder=$(yq -r '.tagged_frames.folder' "$g_config_filename")
     fi
   fi
 fi
 
 if [[ -z "$g_source_folder" || -z "$g_target_folder" ]]; then
-  usage "source and/or target folder not specified"
+  usage "source and/or target folder not specified: source='$g_source_folder', target='$g_target_folder'"
 fi
-
+echo "info: using source folder '$g_source_folder' and target folder '$g_target_folder'"
 if [[ ! -d "$g_source_folder" ]]; then
-  usage "source folder not found"
+  usage "source folder '$g_source_folder' not found (not a directory)"
 fi
 
 if [[ ! -f "$g_input_file" ]]; then
-  usage "input file not found: $g_input_file"
+  usage "input file '$g_input_file' not found"
 fi
 
 while IFS= read -r filename; do
