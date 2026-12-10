@@ -155,3 +155,4 @@ purgatory
 tmp
 global-data
 **/*.db
+data-v1\.?\.?
