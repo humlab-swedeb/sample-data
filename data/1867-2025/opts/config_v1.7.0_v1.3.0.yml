@@ -1,0 +1,61 @@
+root_folder: .
+data_folder: .
+version: v1.7.0
+
+corpus:
+  version: v1.7.0
+  folder: v1.7.0/riksdagen-records
+  pattern: "**/prot-*-*.xml"
+  github:
+    user: swerik-project
+    repository: riksdagen-records
+    path: data
+    local_folder: /data/swerik/riksdagen-records/
+    url: https://github.com/swerik-project/riksdagen-records.git
+
+metadata:
+  version: v1.3.0
+  folder: ./metadata/v1.3.0
+  database:
+    type: pyriksprot.metadata.database.SqliteDatabase
+    options:
+      filename: ./metadata/riksprot_metadata.v1.3.0.db
+  github:
+    user: swerik-project
+    repository: riksdagen-persons
+    path: data
+    local_folder: /data/swerik/riksdagen-persons
+    url: https://github.com/swerik-project/riksdagen-persons.git
+
+tagged_frames:
+  folder: ./v1.7.0/tagged_frames/
+  file_pattern: "prot-*.zip"
+  pattern: ./v1.7.0/tagged_frames/**/prot-*.zip
+
+tagged_speeches:
+  folder: ./v1.7.0/tagged_frames_speeches.feather
+
+dehyphen:
+  folder: ./v1.7.0/dehyphen
+  tf_filename: ./v1.7.0/dehyphen/word-frequencies.pkl
+
+tagger:
+  module: pyriksprot_tagger.taggers.stanza_tagger
+  stanza_datadir: /data/sparv/models/stanza
+  preprocessors: dedent,dehyphen,strip,pretokenize
+  lang: "sv"
+  processors: tokenize,lemma,pos
+  tokenize_pretokenized: true
+  tokenize_no_ssplit: true
+  use_gpu: true
+  num_threads: 1
+
+global:
+  corpus:
+    folder: /data/swerik/riksdagen-records/data
+  metadata:
+    folder: /data/swerik/riksdagen-persons/data
+  tagged_frames:
+    folder: ./v1.7.0/tagged_frames/
+    file_pattern: "prot-*.zip"
+    pattern: ./v1.7.0/tagged_frames/**/prot-*.zip
