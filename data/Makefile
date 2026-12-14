@@ -14,7 +14,7 @@ PYRIKSPROT_FOLDER=/home/roger/source/welfare-state-analytics/pyriksprot
 PYRIKSPROT_TAGGER_FOLDER=/home/roger/source/welfare-state-analytics/pyriksprot_tagger
 PENELOPE_FOLDER=/home/roger/source/penelope
 # Leave these blank if tools are installed in the current environment
-PENELOPE_RUN=poetry --project $(PENELOPE_FOLDER) run
+PENELOPE_RUN=poetry --project $(PENELOPE_FOLDER) run 
 PYRIKSPROT_RUN=poetry --project $(PYRIKSPROT_FOLDER) run
 #PYRIKSPROT_RUN=
 PYRIKSPROT_TAGGER_RUN=poetry --project $(PYRIKSPROT_TAGGER_FOLDER) run
@@ -505,7 +505,7 @@ generic-cwb-registry-entry:
 
 cwb-data-manual-compress:
 	@echo "info: compressing CWB $(CWB_CORPUS_NAME) manually"
-	@cwb-makeall -V $(CWB_CORPUS_NAME);
+	@cwb-makeall -r $(CWB_REGISTRY_FOLDER) -V $(CWB_CORPUS_NAME);
 	@echo rm $(cwb-huffcode -A $(CWB_CORPUS_NAME) | grep "You can delete" | cut -d '<' -f2 | cut -d '>' -f1)
 	@echo rm $(cwb-compress-rdx -A $(CWB_CORPUS_NAME) | grep "You can delete" | cut -d '<' -f2 | cut -d '>' -f1)
 
