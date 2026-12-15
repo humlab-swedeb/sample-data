@@ -18,6 +18,9 @@ PENELOPE_RUN=poetry --project $(PENELOPE_FOLDER) run
 PYRIKSPROT_RUN=poetry --project $(PYRIKSPROT_FOLDER) run
 #PYRIKSPROT_RUN=
 PYRIKSPROT_TAGGER_RUN=poetry --project $(PYRIKSPROT_TAGGER_FOLDER) run
+SWEDEB_API_FOLDER=/home/roger/source/swedeb/swedeb-api
+SWEDEB_API_RUN=uv run --project $(SWEDEB_API_FOLDER)
+BOOTSTRAP_CORPUS_PROCESSES ?= 8
 
 ifndef GLOBAL_FOLDER
 $(error environment variable GLOBAL_FOLDER must be defined in .env)
@@ -82,7 +85,7 @@ buggen: text-corpora dtm-corpora vrt-data cwb-data cwb-data-manual-compress
 
 all: dataset vrt-data cwb-data cwb-data-manual-compress
 
-dataset: parlaclarin-corpus metadata word-frequencies tag-protocols speech-index tagged-speech-corpora text-corpora dtm-corpora
+dataset: parlaclarin-corpus metadata word-frequencies tag-protocols speech-index tagged-speech-corpora text-corpora dtm-corpora bootstrap-corpus copy-metadata-db
 
 config: $(CONFIG_FILENAME)
 	@echo "info: config file $(CONFIG_FILENAME) generated"
@@ -414,6 +417,44 @@ dtm-corpora: ./opts/dtm/*.yml
 			--output-folder $(CORPUS_VERSION)/dtm \
 			--output-tag $${tag} ; \
 	done
+
+###################################################################################################
+# Generate bootstrap speech corpus (read by the Swedeb API from /data/speeches/bootstrap_corpus)
+###################################################################################################
+
+.PHONY: bootstrap-corpus
+bootstrap-corpus:
+	@echo "info: generating bootstrap speech corpus..."
+	@echo "info:    script: api_swedeb.workflows.scripts.build_speech_corpus_cli"
+	@echo "info:    source: $(CORPUS_VERSION)/tagged_frames"
+	@echo "info:    target: $(CORPUS_VERSION)/speeches/bootstrap_corpus"
+	@echo "info:  metadata: $(METADATA_FILENAME)"
+	@test -d $(CORPUS_VERSION)/tagged_frames || { echo "error: $(CORPUS_VERSION)/tagged_frames not found" >&2; exit 1; }
+	@test -f $(METADATA_FILENAME) || { echo "error: $(METADATA_FILENAME) not found" >&2; exit 1; }
+	@mkdir -p $(CORPUS_VERSION)/speeches
+	@rm -rf $(CORPUS_VERSION)/speeches/bootstrap_corpus
+	@$(SWEDEB_API_RUN) python -m api_swedeb.workflows.scripts.build_speech_corpus_cli \
+		--tagged-frames $(CORPUS_VERSION)/tagged_frames \
+		--output-root $(CORPUS_VERSION)/speeches/bootstrap_corpus \
+		--corpus-version $(CORPUS_VERSION) \
+		--metadata-version $(METADATA_VERSION) \
+		--metadata-db $(METADATA_FILENAME) \
+		--num-processes $(BOOTSTRAP_CORPUS_PROCESSES)
+
+###################################################################################################
+# Copy the metadata database into the corpus folder
+# The API container mounts only the corpus folder as /data, and metadata.filename
+# (e.g. /data/riksprot_metadata.v1.3.0.db) must resolve inside it.
+###################################################################################################
+
+.PHONY: copy-metadata-db
+copy-metadata-db:
+	@echo "info: copying metadata database into the corpus folder..."
+	@echo "info:    source: $(METADATA_FILENAME)"
+	@echo "info:    target: $(CORPUS_VERSION)/riksprot_metadata.$(METADATA_VERSION).db"
+	@test -f $(METADATA_FILENAME) || { echo "error: $(METADATA_FILENAME) not found" >&2; exit 1; }
+	@mkdir -p $(CORPUS_VERSION)
+	@cp -p $(METADATA_FILENAME) $(CORPUS_VERSION)/riksprot_metadata.$(METADATA_VERSION).db
 
 ###################################################################################################
 # Generate VRT corpora
